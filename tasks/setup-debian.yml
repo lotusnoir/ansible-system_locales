@@ -47,6 +47,8 @@
     - locales_absent is defined
     - locales_absent | length > 0
     - '"_" in item'
+    # A language still used by another locale (fr_FR when fr_CA is removed) stays installed
+    - item.split('_')[0] not in (locales_present | default([]) | map('split', '_') | map('first'))
   notify: Update locales
   tags: [locales_packages]
 
