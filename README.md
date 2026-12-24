@@ -31,6 +31,20 @@ Supports Ubuntu (focal, jammy, noble, resolute), Debian (buster, bullseye, bookw
 | OracleLinux | 8, 9, 10 |
 | RedHat | 8, 9, 10 |
 
+## Benchmark
+
+Mean time spent in the role during its CI tests, in a container. The second run has nothing to change.
+
+| Distribution | First run | Second run | Tests |
+|--------------|----------:|-----------:|------:|
+| debian11 | 20.2 s | 9.5 s | 1 |
+| debian12 | 18.7 s | 12.8 s | 1 |
+| debian13 | 52.2 s | 26.3 s | 1 |
+| oraclelinux10 | 14.8 s | 5.8 s | 1 |
+| oraclelinux8 | 85.0 s | 32.5 s | 1 |
+| oraclelinux9 | 68.2 s | 19.5 s | 1 |
+| **Mean** | **43.2 s** | **17.7 s** | 6 |
+
 ## Role variables
 
 See [variables](/defaults/main.yml) for the full list with raw defaults.
@@ -46,7 +60,7 @@ See [variables](/defaults/main.yml) for the full list with raw defaults.
 
 | Variable | Default | Description |
 |----------|---------|--------------|
-| `locales_default` | undefined | Dict defining the system default locale. `lang` is required; all other keys are optional (language, lc_address, lc_all, lc_collate, lc_ctype, lc_identification, lc_measurement, lc_messages, lc_monetary, lc_name, lc_numeric, lc_paper, lc_response, lc_telephone, lc_time). Debian/Ubuntu: written to /etc/default/locale. RedHat family: applied via a single `localectl set-locale` call. |
+| `locales_default` | undefined | Dict defining the system default locale. `lang` is required; `lc_all` and `lc_response` are ignored on the RedHat family (localectl refuses them); all other keys are optional (language, lc_address, lc_all, lc_collate, lc_ctype, lc_identification, lc_measurement, lc_messages, lc_monetary, lc_name, lc_numeric, lc_paper, lc_response, lc_telephone, lc_time). Debian/Ubuntu: written to /etc/default/locale. RedHat family: applied via a single `localectl set-locale` call. |
 
 ### Keyboard layout
 

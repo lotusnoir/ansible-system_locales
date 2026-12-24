@@ -1,7 +1,11 @@
 ---
 - name: REDHAT | Install languages pack
   ansible.builtin.dnf:
-    name: "{{ ['langpacks-', 'glibc-langpack-'] | product(__locales_languages) | map('join') | list }}"
+    # Chinese has one package per country: langpacks-zh_CN, langpacks-zh_TW
+    name: >-
+      {{ ['glibc-langpack-'] | product(__locales_languages) | map('join') | list
+         + ['langpacks-'] | product(__locales_languages | difference(['zh'])) | map('join') | list
+         + (locales_present | default([]) | select('match', 'zh_') | map('regex_replace', '^(zh_[A-Z]+).*$', 'langpacks-\\1') | unique | list) }}
     state: present
   register: __pkg_result
   retries: 12
@@ -17,7 +21,10 @@
 
 - name: REDHAT | Remove languages pack
   ansible.builtin.dnf:
-    name: "{{ ['langpacks-', 'glibc-langpack-'] | product(__locales_languages) | map('join') | list }}"
+    name: >-
+      {{ ['glibc-langpack-'] | product(__locales_languages) | map('join') | list
+         + ['langpacks-'] | product(__locales_languages | difference(['zh'])) | map('join') | list
+         + (locales_absent | select('match', 'zh_') | map('regex_replace', '^(zh_[A-Z]+).*$', 'langpacks-\\1') | unique | list) }}
     state: absent
   register: __pkg_result
   retries: 12
@@ -87,13 +94,13 @@
     - locales_default.lang is defined
   tags: [locales_default]
 
+# lc_all and lc_response are left out: localectl refuses them
 - name: "REDHAT | Build desired locale configuration"
   ansible.builtin.set_fact:
     __locales_desired: "{{ __locales_desired | combine({item | upper: locales_default[item]}) }}"
   loop:
     - language
     - lc_address
-    - lc_all
     - lc_collate
     - lc_ctype
     - lc_identification
@@ -103,7 +110,6 @@
     - lc_name
     - lc_numeric
     - lc_paper
-    - lc_response
     - lc_telephone
     - lc_time
   when:
@@ -137,5 +143,5 @@
   changed_when: false
   when:
     - locales_keyboard_layout is defined
-    - "('VC Keymap: ' ~ locales_keyboard_layout) not in __locales_status.stdout"
+    - __locales_status.stdout is not search('VC Keymap. ' ~ (locales_keyboard_layout | regex_escape) ~ '\\s*$', multiline=true)
   tags: [locales_keyboard]
